@@ -25,3 +25,19 @@ In this example, each thread is expected to read only 1 element (with its id val
 Output arrays are always non-random access and all devices' outputs are combined on the relevant host parameter without collisions. 
 
 Kernel code is expected to not go out of bounds of elements of its own work-group so it is only safe to access elements with neighboring threads in same local group. For example, when local threads = 256, a work item with id=5 can also read input of id=255.
+
+# Creating Parameter List For Kernels
+
+When kernel parameters needed to be changed, setting parameters one by one takes too many lines of code. Instead, method-chaining can be used inside ```computer.compute(..)``` method.
+
+```C++
+GPGPU::HostParameter a = computer.createHostParameter<float>(...);
+GPGPU::HostParameter b = computer.createHostParameter<float>(...);
+GPGPU::HostParameter c = computer.createHostParameter<float>(...);
+
+GPGPU::HostParameter list = a.next(b).next(c);
+
+// kernel has 3 parameters with same order like: kernel kernel_name(global float * a, global float * b, global float * c ){ ... }
+computer.compute(list, "kernel_name", 0, 1000, 100);
+
+```
