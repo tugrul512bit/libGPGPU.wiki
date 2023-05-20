@@ -2,6 +2,8 @@
 
 Compiling takes kernel code as first parameter and kernel name as second parameter. 
 
+In kernel, ```get_global_id(0)``` returns continuous id values between GPUs/CPU such that all id values for a run are unique (zero-based, 1-dimensional, up to N-1). If first device computes 1/3 of 768 global threads, then the second device's work-items start with id value of 256 while first device computes id values of 0 to 255.
+
 ```C++
         computer.compile(std::string(R"(
                 
