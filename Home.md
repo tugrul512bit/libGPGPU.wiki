@@ -6,6 +6,17 @@ Only a define macro before including gpgpu.hpp is enough to select all devices w
 OpenCL 1.2+:
 ```C++
 #include "gpgpu.hpp"
+int main()
+{
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL);
+        
+        auto deviceNames = computer.deviceNames();
+        for (auto d : deviceNames)
+        {
+            std::cout << d << std::endl;
+        }
+        return 0;
+}
 ```
 result:
 ```
@@ -20,6 +31,17 @@ OpenCL 2.0+:
 ```C++
 #define CL_HPP_MINIMUM_OPENCL_VERSION 200
 #include "gpgpu.hpp"
+int main()
+{
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL);
+        
+        auto deviceNames = computer.deviceNames();
+        for (auto d : deviceNames)
+        {
+            std::cout << d << std::endl;
+        }
+        return 0;
+}
 ```
 result:
 ```
@@ -33,6 +55,17 @@ OpenCL 3.0+:
 ```C++
 #define CL_HPP_MINIMUM_OPENCL_VERSION 300
 #include "gpgpu.hpp"
+int main()
+{
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL);
+        
+        auto deviceNames = computer.deviceNames();
+        for (auto d : deviceNames)
+        {
+            std::cout << d << std::endl;
+        }
+        return 0;
+}
 ```
 result:
 ```
