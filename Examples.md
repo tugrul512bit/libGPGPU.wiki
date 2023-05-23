@@ -1,10 +1,6 @@
 # Fused-Multiply-Add Peak Performance Test
 
 ```C++
-// a program that adds 1 to all elements of an array
-// each GPU/Accelerator/CPU thread computes 4 element
-// both input and output arrays are integer arrays
-// 256k threads compute 1M elements
 
 #include <iostream>
 
