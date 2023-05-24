@@ -234,16 +234,13 @@ int main()
         {
             b.access<unsigned char>(i) = 0;
         }
-       
-        // set kernel parameters (0: first parameter of kernel, 1: second parameter of kernel)
 
 
         int repeat = 100;
         std::cout << "-------------------------------------------" << std::endl;
         std::cout << "Starting computation for "<< repeat <<" times..." << std::endl;
 
-        // copies input elements (a) to devices, runs kernel on devices, copies output elements to RAM (b), uses n/4 total threads distributed to devices, 256 threads per work-group in devices
-        // faster devices are given more threads automatically (after every call to run method)
+
         size_t nano;
         
         std::vector<double> workloadRatios;
