@@ -252,7 +252,7 @@ int main()
             for (int i = 0; i < repeat; i++)
             {
                 std::cout << i << std::endl;
-                workloadRatios = computer.compute(b,"mandelbrot", 0, n*n , 256,true,1024*1024); // n/4 number of total threads, 256 local threads per work group
+                workloadRatios = computer.compute(b,"mandelbrot", 0, n*n , 256,true,1024*1024); // n*n total workitems, 256 local workitems, 1024*1024 load-balancing grain size
             }
         }
         std::cout << nano / 1000000000.0 << " seconds" << std::endl;
@@ -260,7 +260,7 @@ int main()
         size_t totalIter = 0;
         for (int i = 0; i < n * n; i++)
         {
-            totalIter += b.access<unsigned char>(i);
+            totalIter += 8/* from mapping functions */ + b.access<unsigned char>(i) ;
         }
         totalIter *= 10;
         totalIter *= repeat;
@@ -301,11 +301,12 @@ int main()
 result:
 
 ```
-5.64816 seconds
-1069.27 gflops
-Device 0: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: 0.182919
-Device 1: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: 0.0428921
-Device 2: AMD Ryzen 9 7900 12-Core Processor              (OpenCL 3.0 (Build 0) )[has direct access to RAM] has workload ratio of: 0.551358
-Device 3: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: 0.176107
-Device 4: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: 0.0467242
+5.67168 seconds
+1443.46 gflops
+Device 0: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: 0.18633
+Device 1: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: 0.0428178
+Device 2: AMD Ryzen 9 7900 12-Core Processor              (OpenCL 3.0 (Build 0) )[has direct access to RAM] has workload ratio of: 0.548504
+Device 3: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: 0.179573
+Device 4: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: 0.0427749
+Creating 2GB ppm file. This may take a few minutes.
 ```
