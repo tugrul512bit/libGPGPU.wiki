@@ -272,7 +272,7 @@ int main()
         }
 
 
-       
+        std::cout << "Creating 2GB ppm file. This may take a few minutes." << std::endl;
         std::ofstream fout("output_image.ppm");
         fout << "P3" << std::endl; 
         fout << n << " " << n << std::endl; 
