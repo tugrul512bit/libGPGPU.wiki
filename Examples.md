@@ -73,7 +73,7 @@ int main()
         constexpr size_t n = 1024*1024;
         int clonesPerDevice = 1;
         GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL,GPGPU::Computer::DEVICE_SELECTION_ALL,clonesPerDevice);
-        GPGPU_LIB::PlatformManager man;
+        
 
         auto deviceNames = computer.deviceNames();
         for (auto d : deviceNames)
@@ -212,7 +212,7 @@ int main()
         constexpr size_t n = 1024*16;
         int clonesPerDevice = 2;
         GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL,GPGPU::Computer::DEVICE_SELECTION_ALL,clonesPerDevice);
-        GPGPU_LIB::PlatformManager man;
+        
 
         auto deviceNames = computer.deviceNames();
         for (auto d : deviceNames)
