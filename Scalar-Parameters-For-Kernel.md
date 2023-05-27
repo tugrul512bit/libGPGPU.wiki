@@ -17,3 +17,12 @@ When host-parameter size is 1 (elements), library converts it to scalar kernel p
 ```
 
 Scalars can only be input because in C99 they are pass-by-value and multiple-opencl-devices would have race-condition on writing on them. Scalars also need to have "isInputWithAllElements" flag set during construction because there is only 1 element and it can not be divided into further smaller elements, so all devices have to read whole host-array (that has 1 element only).
+
+To create a scalar input, there is another method:
+
+```C++
+        auto multiplier = computer.createScalarInput<float>("multiplier");
+        multiplier.access<float>(0) = 3.1415f;
+```
+
+The ```createScalarInput<type>``` method simply sets number of elements to 1, input-pattern to "broadcast" (readAll / isInputWithAllElements flags are set).
