@@ -12,7 +12,10 @@ When host-parameter size is 1 (elements), library converts it to scalar kernel p
              })", "nbody");
 
         auto num = computer.createHostParameter<int>("numParticles",1,1,true,false,**true**);
-        num.access<int>(0)=65536; // initialize element
+
+        num = 65536;
+        // num.access<int>(0)=65536; equivalent to this
+
         computer.compute(num,"nbody",0,numThreads,256);
 ```
 
