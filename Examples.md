@@ -235,7 +235,7 @@ int main()
                     const float dy = y0-y1;
                     const float dz = z0-z1;
                     const float r = sqrt(dx*dx+dy*dy+dz*dz) + 0.00001f;
-                    const float r3div = 1.0f/r*r*r;
+                    const float r3div = 1.0f/(r*r*r);
                     const float fx0 = dx * r3div;
                     const float fy0 = dy * r3div;
                     const float fz0 = dz * r3div;
@@ -310,59 +310,33 @@ int main()
 output:
 
 ```
-Iteration-0:
-GeForce GT 1030 computed 33.5938% of total work
-gfx1036 computed 33.2031% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 33.2031% of total work
------------------------------------------
-Iteration-1:
-GeForce GT 1030 computed 33.5938% of total work
-gfx1036 computed 33.2031% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 33.2031% of total work
-...
-Iteration-8:
-GeForce GT 1030 computed 33.5938% of total work
-gfx1036 computed 32.0312% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 34.375% of total work
------------------------------------------
-Iteration-9:
-GeForce GT 1030 computed 33.9844% of total work
-gfx1036 computed 30.4688% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 35.5469% of total work
------------------------------------------
-Iteration-10:
-GeForce GT 1030 computed 33.9844% of total work
-gfx1036 computed 28.9062% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 37.1094% of total work
------------------------------------------
-Iteration-11:
-GeForce GT 1030 computed 33.9844% of total work
-gfx1036 computed 25.7812% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 40.2344% of total work
------------------------------------------
-...
+Iteration-95:
+GeForce GT 1030 computed 25.3906% of total work
+gfx1036 computed 12.1094% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 62.5% of total work
 -----------------------------------------
 Iteration-96:
-GeForce GT 1030 computed 36.7188% of total work
-gfx1036 computed 17.9688% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 45.3125% of total work
+GeForce GT 1030 computed 25% of total work
+gfx1036 computed 12.1094% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 62.8906% of total work
 -----------------------------------------
 Iteration-97:
-GeForce GT 1030 computed 35.5469% of total work
-gfx1036 computed 17.5781% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 46.875% of total work
+GeForce GT 1030 computed 24.6094% of total work
+gfx1036 computed 12.1094% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 63.2812% of total work
 -----------------------------------------
 Iteration-98:
-GeForce GT 1030 computed 37.1094% of total work
-gfx1036 computed 17.9688% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 44.9219% of total work
+GeForce GT 1030 computed 25% of total work
+gfx1036 computed 12.1094% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 62.8906% of total work
 -----------------------------------------
 Iteration-99:
-GeForce GT 1030 computed 35.9375% of total work
-gfx1036 computed 17.5781% of total work
-AMD Ryzen 9 7900 12-Core Processor computed 46.4844% of total work
+GeForce GT 1030 computed 24.6094% of total work
+gfx1036 computed 12.1094% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 63.2812% of total work
 -----------------------------------------
 ```
+
 
 # Gaussian Blur With 25x25 Sized Filter
 
