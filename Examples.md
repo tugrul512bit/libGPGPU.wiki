@@ -70,10 +70,10 @@ int main()
 {
     try
     {
-        constexpr size_t n = 1024*1024;
+        constexpr size_t n = 1024 * 1024;
         int clonesPerDevice = 1;
-        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL,GPGPU::Computer::DEVICE_SELECTION_ALL,clonesPerDevice);
-        
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL, GPGPU::Computer::DEVICE_SELECTION_ALL, clonesPerDevice);
+
 
         auto deviceNames = computer.deviceNames();
         for (auto d : deviceNames)
@@ -141,29 +141,33 @@ int main()
             a.access<float>(i) = i;
             b.access<float>(i) = 0;
         }
-       
+
         // set kernel parameters (0: first parameter of kernel, 1: second parameter of kernel)
         computer.setKernelParameter("fmaTest", "a", 0);
         computer.setKernelParameter("fmaTest", "b", 1);
 
         int repeat = 100;
         std::cout << "-------------------------------------------" << std::endl;
-        std::cout << "Starting computation for "<< repeat <<" times..." << std::endl;
+        std::cout << "Starting computation for " << repeat << " times..." << std::endl;
 
         // copies input elements (a) to devices, runs kernel on devices, copies output elements to RAM (b), uses n/4 total threads distributed to devices, 256 threads per work-group in devices
         // faster devices are given more threads automatically (after every call to run method)
         size_t nano;
+
+        // warm-up runs
+        for(int i=0;i<20;i++)
+            computer.run("fmaTest", 0, n, 256); // n/4 number of total threads, 256 local threads per work group
         
         std::vector<double> workloadRatios;
         {
             GPGPU::Bench bench(&nano);
             for (int i = 0; i < repeat; i++)
             {
-                workloadRatios = computer.run("fmaTest", 0, n , 256); // n/4 number of total threads, 256 local threads per work group
+                workloadRatios = computer.run("fmaTest", 0, n, 256); // n/4 number of total threads, 256 local threads per work group
             }
         }
         std::cout << nano / 1000000000.0 << " seconds" << std::endl;
-        std::cout << (((repeat *(double) n * (double)n * 8 ) / (nano / 1000000000.0))/1000000000.0) << " gflops" << std::endl;
+        std::cout << (((repeat * (double)n * (double)n * 8) / (nano / 1000000000.0)) / 1000000000.0) << " gflops" << std::endl;
         for (int i = 0; i < deviceNames.size(); i++)
         {
             std::cout << deviceNames[i] << " has workload ratio of: " << workloadRatios[i] << std::endl;
@@ -176,16 +180,15 @@ int main()
     }
     return 0;
 }
-
 ```
 Result:
 ```
 Starting computation for 100 times...
-298.612 seconds
-**2945.66 gflops**
-Device 0: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: **0.327881**
-Device 1: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: **0.150391**
-Device 2: AMD Ryzen 9 7900 12-Core Processor              (OpenCL 3.0 (Build 0) )[has direct access to RAM] has workload ratio of: **0.521729**
+263.083 seconds
+3343.46 gflops
+Device 0: GeForce GT 1030 (OpenCL 1.2 CUDA ) [direct-RAM-access disabled] has workload ratio of: 0.324463
+Device 1: gfx1036 (OpenCL 2.0 AMD-APP (3444.0) )[has direct access to RAM] [direct-RAM-access disabled] has workload ratio of: 0.151855
+Device 2: AMD Ryzen 9 7900 12-Core Processor (OpenCL 3.0 (Build 0) )[has direct access to RAM] has workload ratio of: 0.523682
 ```
 
 # 3D - Nbody Algorithm For 64k Particles
