@@ -190,6 +190,180 @@ Device 2: AMD Ryzen 9 7900 12-Core Processor              (OpenCL 3.0 (Build 0) 
 
 # 3D - Nbody Algorithm For 64k Particles
 
+```C++
+#include <iostream>
+#include <fstream>
+
+// uncomment this if you use opencl v2.0 or v3.0 devices. By default, opencl v1.2 devices are queried. 
+// must be defined before including "gpgpu.hpp"
+//#define CL_HPP_MINIMUM_OPENCL_VERSION 200
+
+#include "gpgpu.hpp"
+int main()
+{
+    try
+    {
+        constexpr int numParticles = 1024*64;
+        constexpr int numParticlesPerThread = 1;
+
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_ALL); // allocate all devices for computations
+        auto deviceNames = computer.deviceNames(false);
+
+        // compile a kernel to do the adding C=A+B for all elmeents
+        computer.compile(R"(
+            // naive version
+            kernel void calcForceThenMove(  const int numParticles,
+                                    const global float * x, const global float * y, const global float * z, 
+                                    const global float * vx, const global float * vy, const global float * vz,
+                                    global float * xResult, global float * yResult, global float * zResult, 
+                                    global float * vxResult, global float * vyResult, global float * vzResult) 
+            { 
+                const int id=get_global_id(0); 
+                const float x0 = x[id];
+                const float y0 = y[id];
+                const float z0 = z[id];
+                float fxTotal = 0.0f;
+                float fyTotal = 0.0f;
+                float fzTotal = 0.0f;
+                const float dt = 0.01f;
+                for(int i=0;i<numParticles;i++)
+                {
+                    const float x1 = x[i];
+                    const float y1 = y[i];
+                    const float z1 = z[i];        
+                    const float dx = x0-x1;
+                    const float dy = y0-y1;
+                    const float dz = z0-z1;
+                    const float r = sqrt(dx*dx+dy*dy+dz*dz) + 0.00001f;
+                    const float r3div = 1.0f/r*r*r;
+                    const float fx0 = dx * r3div;
+                    const float fy0 = dy * r3div;
+                    const float fz0 = dz * r3div;
+                    fxTotal += fx0;
+                    fyTotal += fy0;
+                    fzTotal += fz0;
+                }
+
+                // f=ma but m=1
+                float vx0 = vx[id] + fxTotal * dt;
+                float vy0 = vy[id] + fyTotal * dt;
+                float vz0 = vz[id] + fzTotal * dt;
+                vxResult[id] = vx0;
+                vyResult[id] = vy0;
+                vzResult[id] = vz0;
+
+                xResult[id] = x0 + vx0 * dt;
+                yResult[id] = y0 + vy0 * dt;
+                zResult[id] = z0 + vz0 * dt;
+             })", "calcForceThenMove");
+
+        // inputs
+        // the last "true" parameter tells "copy all input elements to each GPU because all are going to be accessed"
+        auto nParticles = computer.createHostParameter<int>("numParticles", 1, numParticlesPerThread, true, false, true);
+        nParticles.access<int>(0) = numParticles;
+
+        auto x = computer.createHostParameter<float>("x", numParticles, numParticlesPerThread, true, false, true);
+        auto y = computer.createHostParameter<float>("y", numParticles, numParticlesPerThread, true, false, true);
+        auto z = computer.createHostParameter<float>("z", numParticles, numParticlesPerThread, true, false, true);
+        auto vx = computer.createHostParameter<float>("vx", numParticles, numParticlesPerThread, true, false, false);
+        auto vy = computer.createHostParameter<float>("vy", numParticles, numParticlesPerThread, true, false, false);
+        auto vz = computer.createHostParameter<float>("vz", numParticles, numParticlesPerThread, true, false, false);
+
+
+        // outputs
+        auto xResult = computer.createHostParameter<float>("xResult", numParticles, numParticlesPerThread, false, true, false);
+        auto yResult = computer.createHostParameter<float>("yResult", numParticles, numParticlesPerThread, false, true, false);
+        auto zResult = computer.createHostParameter<float>("zResult", numParticles, numParticlesPerThread, false, true, false);
+
+        auto vxResult = computer.createHostParameter<float>("vxResult", numParticles, numParticlesPerThread, false, true, false);
+        auto vyResult = computer.createHostParameter<float>("vyResult", numParticles, numParticlesPerThread, false, true, false);
+        auto vzResult = computer.createHostParameter<float>("vzResult", numParticles, numParticlesPerThread, false, true, false);
+
+        auto parameters = nParticles.next(x).next(y).next(z).
+            next(vx).next(vy).next(vz).
+            next(xResult).next(yResult).next(zResult).
+            next(vxResult).next(vyResult).next(vzResult);
+        // compute, uses all GPUs and other devices with load-balancing to give faster devices more job to minimize overall latency of kernel (including copy latency too)
+
+        for(int i=0;i<100;i++)
+        {
+            std::cout << "Iteration-" << i << ":" << std::endl;
+            auto performances = computer.compute(parameters, "calcForceThenMove", 0, numParticles, 256);
+            for (int i = 0; i < performances.size(); i++)
+            {
+                std::cout << deviceNames[i] << " computed " << performances[i] * 100.0f << "% of total work" << std::endl;
+            }
+            std::cout << "-----------------------------------------" << std::endl;
+        }
+
+
+    }
+    catch (std::exception& ex)
+    {
+        std::cout << ex.what() << std::endl; // any error is handled here
+    }
+    return 0;
+}
+
+```
+
+output:
+
+```
+Iteration-0:
+GeForce GT 1030 computed 33.5938% of total work
+gfx1036 computed 33.2031% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 33.2031% of total work
+-----------------------------------------
+Iteration-1:
+GeForce GT 1030 computed 33.5938% of total work
+gfx1036 computed 33.2031% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 33.2031% of total work
+...
+Iteration-8:
+GeForce GT 1030 computed 33.5938% of total work
+gfx1036 computed 32.0312% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 34.375% of total work
+-----------------------------------------
+Iteration-9:
+GeForce GT 1030 computed 33.9844% of total work
+gfx1036 computed 30.4688% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 35.5469% of total work
+-----------------------------------------
+Iteration-10:
+GeForce GT 1030 computed 33.9844% of total work
+gfx1036 computed 28.9062% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 37.1094% of total work
+-----------------------------------------
+Iteration-11:
+GeForce GT 1030 computed 33.9844% of total work
+gfx1036 computed 25.7812% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 40.2344% of total work
+-----------------------------------------
+...
+-----------------------------------------
+Iteration-96:
+GeForce GT 1030 computed 36.7188% of total work
+gfx1036 computed 17.9688% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 45.3125% of total work
+-----------------------------------------
+Iteration-97:
+GeForce GT 1030 computed 35.5469% of total work
+gfx1036 computed 17.5781% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 46.875% of total work
+-----------------------------------------
+Iteration-98:
+GeForce GT 1030 computed 37.1094% of total work
+gfx1036 computed 17.9688% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 44.9219% of total work
+-----------------------------------------
+Iteration-99:
+GeForce GT 1030 computed 35.9375% of total work
+gfx1036 computed 17.5781% of total work
+AMD Ryzen 9 7900 12-Core Processor computed 46.4844% of total work
+-----------------------------------------
+```
+
 # Gaussian Blur With 25x25 Sized Filter
 
 # Mandelbrot-set Generator 16000 x 16000 With Maximum 50 Iterations Per Pixel (56 milliseconds per generation, 2 minutes to create file)
