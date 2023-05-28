@@ -148,7 +148,7 @@ int main()
 
         int repeat = 100;
         std::cout << "-------------------------------------------" << std::endl;
-        std::cout << "Starting computation for " << repeat << " times..." << std::endl;
+        std::cout << "Warming up... (20 iterations)" << std::endl;
 
         // copies input elements (a) to devices, runs kernel on devices, copies output elements to RAM (b), uses n/4 total threads distributed to devices, 256 threads per work-group in devices
         // faster devices are given more threads automatically (after every call to run method)
@@ -160,7 +160,7 @@ int main()
             std::cout << "i=" << i << std::endl;
             computer.run("fmaTest", 0, n, 256); // n/4 number of total threads, 256 local threads per work group
         }
-        
+        std::cout << "Starting computation for " << repeat << " times..." << std::endl;
         std::vector<double> workloadRatios;
         {
             GPGPU::Bench bench(&nano);
