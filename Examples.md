@@ -156,13 +156,17 @@ int main()
 
         // warm-up runs
         for(int i=0;i<20;i++)
+        {
+            std::cout << "i=" << i << std::endl;
             computer.run("fmaTest", 0, n, 256); // n/4 number of total threads, 256 local threads per work group
+        }
         
         std::vector<double> workloadRatios;
         {
             GPGPU::Bench bench(&nano);
             for (int i = 0; i < repeat; i++)
             {
+                std::cout << "i=" << i << std::endl;
                 workloadRatios = computer.run("fmaTest", 0, n, 256); // n/4 number of total threads, 256 local threads per work group
             }
         }
