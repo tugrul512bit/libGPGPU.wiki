@@ -219,7 +219,7 @@ int main()
         // compile a kernel to do the adding C=A+B for all elmeents
         computer.compile(R"(
             // naive version
-            kernel void calcForceThenMove(  const int numParticles,
+            kernel void calcForceThenMove(  const global int * numParticles,
                                     const global float * x, const global float * y, const global float * z, 
                                     const global float * vx, const global float * vy, const global float * vz,
                                     global float * xResult, global float * yResult, global float * zResult, 
@@ -233,7 +233,8 @@ int main()
                 float fyTotal = 0.0f;
                 float fzTotal = 0.0f;
                 const float dt = 0.01f;
-                for(int i=0;i<numParticles;i++)
+                const int num = numParticles[0];
+                for(int i=0;i<num;i++)
                 {
                     const float x1 = x[i];
                     const float y1 = y[i];
