@@ -2,10 +2,10 @@ Since all kernel parameters are only supported as arrays, even the scalars have 
 
 ```C++
         computer.compile(R"(
-            kernel void nbody(global int * numParticles)  // scalar parameter
+            kernel void nbody(global int * numParticles)  // scalar parameter as global array
             { 
                 const int id=get_global_id(0); 
-                const int num = numParticles[0];
+                const int num = numParticles[0]; // simply access first item
                 for(int i=0;i<num;i++)
                 {
                     ... nbody algorithm
