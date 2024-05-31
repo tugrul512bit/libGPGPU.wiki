@@ -1,25 +1,32 @@
-Since all kernel parameters are only supported as arrays, even the scalars have to be used as single-element arrays:
+Scalar parameter is a read-only kernel parameter for gpu and has only 1-element.
+
+From vector-add sample that adds a scalar to all elements of vector:
 
 ```C++
-        computer.compile(R"(
-            kernel void nbody(global int * numParticles)  // scalar parameter as global array
+        const size_t n = 64;
+
+        GPGPU::Computer computer(GPGPU::Computer::DEVICE_GPUS,0/*select only first gpu*/);
+        computer.compile(
+            R"(
+
+            kernel void vecAdd(global int * A, const global int * B, const int scalar) 
             { 
-                const int id=get_global_id(0); 
-                const int num = numParticles[0]; // simply access first item
-                for(int i=0;i<num;i++)
-                {
-                    ... nbody algorithm
-                }
-             })", "nbody");
+                const int threadId=get_global_id(0); 
+                A[threadId] = B[threadId] + scalar;
+            }
 
-        // since this has only 1 element, it can not be load-balanced between cards. Need to copy all of it
-        bool copyAllElements = true;
-        auto num = computer.createHostParameter<int>("numParticles",1,1,true,false,copyAllElements);
+            )", "vecAdd");
 
-        num = 65536;
-        // num.access<int>(0)=65536; equivalent to this
-
-        computer.compute(num,"nbody",0,numThreads,256);
+        auto data1 =  computer.createArrayOutputAll<int>("A", n); // writes all results and assumes single gpu is used
+        auto data2 =  computer.createArrayInput<int>("B", n); // loads all elements (broadcasts to all selected gpus)
+        auto scalar = **computer.createScalarInput<int>("scalar")**; // this is not an array on GPU. its a kernel scalar value.
+        auto kernelParams = data1.next(data2).next(scalar);
+        
+        for (int i = 0; i < 5; i++)
+        {
+            data2.access<int>(15)=i;
+            scalar = 1000; // same as scalar.access<int>(0)=1000;
+            computer.compute(kernelParams, "vecAdd", 0, 64 /* kernel threads */, 4 /* block threads */);                                
+            std::cout << data1.access<int>(15)<<std::endl;
+        }
 ```
-
-Scalars can only be input type with readAll flag set to true. Because single element can not be written by multiple GPUs. This causes race-condition. Also they can't be load-balanced as input because there is not enough data elements for all devices.
